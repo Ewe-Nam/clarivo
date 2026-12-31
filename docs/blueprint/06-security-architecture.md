@@ -1,6 +1,6 @@
 # 6. Security architecture
 
-**Status:** controls marked ✔ are built and tested locally. The rest are requirements.
+**Status:** controls marked ✔ are built and tested, locally and in CI. The rest are requirements.
 
 ## What we protect against
 
@@ -24,7 +24,8 @@
 - Password minimum 10 characters. Turn on leaked-password checking if the chosen Supabase plan includes it.
 - Redirect targets after sign-in are fixed in code. ✔
 - Email links open a page with a button; the one-time token is used only when it is pressed, because mail scanners open links by themselves. ✔
-- Forms give the same answer whether or not an address has an account. ✔
+- Forms give the same answer whether or not an address has an account. Supabase limits emails per address only for real accounts, so that limit is logged and not shown. ✔
+- A sign-out that fails says so, and is not logged as done. ✔
 - A new password can be set only from a reset link, and signs out other devices. ✔
 
 **Open points, to settle before launch:**

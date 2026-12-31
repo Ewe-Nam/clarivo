@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SubmitButton } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { text } from "@/lib/i18n";
-import { requirePerson, signOut, signOutEverywhere } from "@/modules/identity";
+import { requirePerson, SignOutButton, SignOutEverywhereButton } from "@/modules/identity";
 
 const t = text.settings;
 export const metadata: Metadata = { title: t.title };
@@ -24,8 +23,8 @@ export default async function Page() {
         </Link>
       </section>
       <div className="grid gap-1">
-        <form action={signOut}><SubmitButton look="plain"><Icon name="leave" />{t.signOut}</SubmitButton></form>
-        <form action={signOutEverywhere}><SubmitButton look="plain"><Icon name="devices" />{t.signOutEverywhere}</SubmitButton></form>
+        <SignOutButton><Icon name="leave" />{t.signOut}</SignOutButton>
+        <SignOutEverywhereButton><Icon name="devices" />{t.signOutEverywhere}</SignOutEverywhereButton>
       </div>
     </>
   );

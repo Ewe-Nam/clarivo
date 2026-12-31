@@ -52,10 +52,24 @@ function explain(error: AuthError, area: string, email?: string) {
   }
 }
 
+/**
+ * True when an email request may be answered with "sent". Supabase limits emails per address, and only for addresses
+ * that have an account, so showing that limit would reveal who has one. It is logged for us instead.
+ */
+function looksSent(error: AuthError | null, area: string) {
+  if (error?.code === "over_email_send_rate_limit") reportUnexpected(area, error.code);
+  return !error || ["over_email_send_rate_limit", "user_already_exists", "email_exists", "user_not_found"].includes(error.code ?? "");
+}
+
 /** Keeps the security log. A failed entry must not lock anyone out, so it is reported and not shown. */
 async function log(supabase: Client, action: "sign_in" | "sign_out_everywhere" | "password_changed" | "mfa_enabled" | "mfa_disabled") {
   const { error } = await supabase.rpc("log_security_event", { p_action: action });
   if (error) reportUnexpected(`log ${action}`, `${codeForDatabaseError(error.code)} ${error.code}`);
+}
+
+function stillSignedIn(area: string, error: AuthError) {
+  reportUnexpected(area, error.code);
+  return fail("UNEXPECTED", e.signOut);
 }
 
 const verifiedFactor = async (supabase: Client) => {
@@ -69,7 +83,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp(input.data);
   // An address that already has an account gets the same answer, so nobody can use this form to find out who has one.
-  if (error && error.code !== "user_already_exists" && error.code !== "email_exists") return explain(error, "sign up", input.data.email);
+  if (error && !looksSent(error, "sign up")) return explain(error, "sign up", input.data.email);
   return { ok: true, data: { sentTo: input.data.email } };
 }
 
@@ -77,7 +91,8 @@ export async function resendConfirmation(_: FormState, form: FormData): Promise<
   const input = readForm(emailSchema, form);
   if (!input.ok) return invalid(input.fields);
   const { error } = await (await createClient()).auth.resend({ type: "signup", email: input.data.email });
-  return error ? explain(error, "resend", input.data.email) : { ok: true, data: { sentTo: input.data.email } };
+  if (error && !looksSent(error, "resend")) return explain(error, "resend", input.data.email);
+  return { ok: true, data: { sentTo: input.data.email } };
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {
@@ -107,7 +122,7 @@ export async function requestReset(_: FormState, form: FormData): Promise<FormSt
   const input = readForm(emailSchema, form);
   if (!input.ok) return invalid(input.fields, typedEmail(form));
   const { error } = await (await createClient()).auth.resetPasswordForEmail(input.data.email);
-  if (error && error.code !== "user_not_found") return explain(error, "reset", input.data.email);
+  if (error && !looksSent(error, "reset")) return explain(error, "reset", input.data.email);
   return { ok: true, data: { sentTo: input.data.email } };
 }
 
@@ -140,21 +155,31 @@ export async function setNewPassword(_: FormState, form: FormData): Promise<Form
   const { error } = await supabase.auth.updateUser({ password: input.data.password });
   if (error) return explain(error, "new password");
   store.delete(RESET_COOKIE);
-  await supabase.auth.signOut({ scope: "others" });
   await log(supabase, "password_changed");
+  const others = await supabase.auth.signOut({ scope: "others" });
+  if (others.error) {
+    reportUnexpected("sign out others", others.error.code);
+    return fail("UNEXPECTED", e.othersStillIn);
+  }
   redirect("/home");
 }
 
-export async function signOut() {
-  await (await createClient()).auth.signOut({ scope: "local" });
+/** Says so when it fails: someone who believes they are signed out may hand the phone to somebody else. */
+export async function signOut(): Promise<FormState> {
+  const { error } = await (await createClient()).auth.signOut({ scope: "local" });
+  if (error) return stillSignedIn("sign out", error);
   revalidatePath("/", "layout");
   redirect("/sign-in");
 }
 
-export async function signOutEverywhere() {
+/** The other devices go first, so that the log entry, which needs a session, is written only once they are out. */
+export async function signOutEverywhere(): Promise<FormState> {
   const supabase = await createClient();
+  const others = await supabase.auth.signOut({ scope: "others" });
+  if (others.error) return stillSignedIn("sign out everywhere", others.error);
   await log(supabase, "sign_out_everywhere");
-  await supabase.auth.signOut({ scope: "global" });
+  const here = await supabase.auth.signOut({ scope: "local" });
+  if (here.error) return stillSignedIn("sign out everywhere", here.error);
   revalidatePath("/", "layout");
   redirect("/sign-in");
 }

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { SubmitButton } from "@/components/ui/button";
 import { text } from "@/lib/i18n";
-import { getSession, signOut, VerifyForm } from "@/modules/identity";
+import { getSession, SignOutButton, VerifyForm } from "@/modules/identity";
 
 export const metadata: Metadata = { title: text.verify.title };
 
@@ -13,7 +12,7 @@ export default async function Page() {
   return (
     <>
       <VerifyForm />
-      <form action={signOut} className="-mt-4"><SubmitButton look="plain">{text.verify.other}</SubmitButton></form>
+      <div className="-mt-4"><SignOutButton>{text.verify.other}</SignOutButton></div>
     </>
   );
 }

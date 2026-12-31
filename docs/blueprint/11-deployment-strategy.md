@@ -1,6 +1,6 @@
 # 11. Deployment strategy
 
-**Status:** proposed. The CI workflow is written but has never run. Nothing has been created or deployed. Provider limits were looked up on 31 December 2026, mostly through search summaries; confirm them on the providers' pages before paying.
+**Status:** proposed. The code is in a private GitHub repository and CI runs there. No hosted database or website has been created. Provider limits were looked up on 31 December 2026, mostly through search summaries; confirm them on the providers' pages before paying.
 
 ## Environments
 

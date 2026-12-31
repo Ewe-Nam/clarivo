@@ -91,6 +91,8 @@ export const text = {
     notConfirmed: "Confirm your email first. Look for our message in your inbox.",
     tooMany: "Too many tries. Wait a minute and try again.",
     expired: "Please sign in again.",
+    signOut: "We could not sign you out. Check your connection and try again.",
+    othersStillIn: "Your new password is saved, but your other devices are still signed in. Sign them out in Settings.",
     linkFirst: "Open the link from your email first, then choose a new password.",
     unexpected: (reference: string) => `Something went wrong on our side. Try again. Reference ${reference}.`,
   },

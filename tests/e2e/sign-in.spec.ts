@@ -62,6 +62,18 @@ test("sign out, and signed-in pages are closed", async ({ page }) => {
   await expect(page).toHaveURL("/home");
 });
 
+test("sign out on every device", async ({ page, browser }) => {
+  const { email, password } = await createAccount(page);
+  const other = await (await browser.newContext()).newPage();
+  await signIn(other, email, password);
+  await expect(other).toHaveURL("/home");
+  await page.goto("/settings");
+  await press(page, text.settings.signOutEverywhere);
+  await expect(page).toHaveURL("/sign-in");
+  await other.goto("/home");
+  await expect(other).toHaveURL("/sign-in");
+});
+
 test("reset a forgotten password; other devices are signed out", async ({ page, browser }) => {
   const { email, password } = await createAccount(page);
   const other = await (await browser.newContext()).newPage();

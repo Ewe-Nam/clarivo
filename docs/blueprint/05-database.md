@@ -1,6 +1,6 @@
 # 5. Database architecture
 
-**Status:** built as migrations in `supabase/migrations/`, which are the source of truth. They pass on a plain Postgres 17 and have **not** been applied to any Supabase project. [schema.sql](schema.sql) is the approved design they came from; the open-session rule below is newer than it.
+**Status:** built as migrations in `supabase/migrations/`, which are the source of truth. They pass on a plain Postgres 17 and on the real Supabase stack in CI. They have **not** been applied to any hosted Supabase project. [schema.sql](schema.sql) is the approved design they came from; the open-session rule below is newer than it.
 
 ## Relationships
 

@@ -1,6 +1,6 @@
 # Clarivo engineering blueprint
 
-**Status:** approved on 31 December 2026, on the recommended answers below. Phase 0 is built and passes locally; its gate is still open (document 12). Phases 1 to 5 exist only in these documents.
+**Status:** approved on 31 December 2026, on the recommended answers below. Phase 0 is built and passes locally and on a real Supabase stack; only the online preview is left (document 12). Phases 1 to 5 exist only in these documents.
 
 Clarivo is a personal finance platform, first for people in Ghana, built on a double-entry ledger.
 

@@ -18,9 +18,9 @@
 A phase ends when its acceptance criteria pass, not when its screens exist.
 
 **Phase 0**
-- ◐ Schema applied to a real Supabase stack; design check and isolation suite pass there on Postgres 17. *Passes on plain Postgres 17; the Supabase stack needs CI or Docker.*
+- ✔ Schema applied to a real Supabase stack; design check and isolation suite pass there on Postgres 17.
 - ✔ Concurrency tests pass with several connections.
-- ◐ Sign-up, sign-in, reset and second factor work on a preview. *Works locally against a stand-in; there is no preview.*
+- ◐ Sign-up, sign-in, reset and second factor work on a preview. *Works on the real Supabase stack in CI; there is no preview.*
 
 **Phase 1**
 - Criteria for M2 to M6 pass.

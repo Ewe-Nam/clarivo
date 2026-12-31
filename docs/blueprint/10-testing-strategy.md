@@ -1,18 +1,20 @@
 # 10. Testing strategy
 
-**Status:** phase 0 tests are written and pass locally. Later phases are planned.
+**Status:** phase 0 tests are written and pass locally and in CI. Later phases are planned.
 
 ## Running now
 
 | Suite | Tests | Runs on |
 |---|---|---|
-| Money and dates | 52 | Node |
+| Money, dates and sign-in replies | 61 | Node |
 | Database: ledger, access, simultaneous saves, reference data | 61 | Postgres 17 without Docker, with stand-ins for Supabase's `auth` schema |
-| Browser: sign-in journeys, accessibility, headers, page weight | 19 | Edge, with a stand-in for Supabase Auth on that same Postgres |
+| Browser: sign-in journeys, accessibility, headers, page weight | 20 | Edge, with a stand-in for Supabase Auth on that same Postgres |
 
 The database suite was also run against broken copies: with the locks removed, 4 concurrency tests failed; with the access rules broken, 28 failed. With the open-session rule removed, 2 failed. So it does catch those faults.
 
-**Not run yet:** anything on the real Supabase stack. `.github/workflows/ci.yml` does this, but needs a GitHub repository. Component tests, Lighthouse and a manual screen-reader pass are not done.
+CI (`.github/workflows/ci.yml`) runs the database and browser suites on the real Supabase stack: Postgres 17, Auth, Data API and a test mailbox. The first run passed on 31 December 2026.
+
+**Not run yet:** anything on a hosted project or preview. Component tests, Lighthouse and a manual screen-reader pass are not done.
 
 ## Earlier: design check of the schema
 
