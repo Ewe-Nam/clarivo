@@ -3,11 +3,15 @@
 // are refused, and so is a Docker that runs somewhere else.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { connect } from "node:net";
+import { networkInterfaces } from "node:os";
 
 // Not used by the app yet. Take a name out when a feature needs it; CI uses this same list.
 const NOT_NEEDED = "studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,storage-api";
 // The stack uses well-known passwords, so its ports are opened to this computer only and not to the home network.
+// Docker Engine obeys the network's setting. Docker Desktop has its own setting, so start() also tests the ports.
 const NETWORK = "clarivo-local";
+const PORTS = [54321, 54322, 54324];
 const ENV_FILE = ".env.local";
 const NAMES = { "api.url": "API", "db.url": "DB", "mailpit.url": "MAIL", "auth.publishable_key": "KEY" };
 
@@ -43,6 +47,20 @@ function requireNetwork() {
   if (found.ok && found.out !== "127.0.0.1") throw new Problem(`The Docker network ${NETWORK} is open to other computers. Run: docker network rm ${NETWORK}`);
 }
 
+const answers = (host: string, port: number) =>
+  new Promise<boolean>((resolve) => {
+    const socket = connect({ host, port, timeout: 1_000 });
+    const finish = (open: boolean) => () => (socket.destroy(), resolve(open));
+    socket.on("connect", finish(true)).on("timeout", finish(false)).on("error", finish(false));
+  });
+
+/** Tries the ports on every address other computers could use for this one. Returns those that answer. */
+export async function openToOthers(ports: number[]) {
+  const hosts = Object.values(networkInterfaces()).flatMap((list) => list ?? []).filter((a) => !a.internal && a.family === "IPv4").map((a) => a.address);
+  const tried = await Promise.all(hosts.flatMap((host) => ports.map(async (port) => ((await answers(host, port)) ? `${host}:${port}` : ""))));
+  return tried.filter(Boolean);
+}
+
 /** The four addresses that are safe to show. The CLI also knows secret keys; those are dropped here. */
 function addresses(): Record<string, string> | undefined {
   const names = Object.entries(NAMES).flatMap(([from, to]) => ["--override-name", `${from}=${to}`]);
@@ -76,10 +94,14 @@ function show({ API, MAIL }: Record<string, string>) {
   console.log(`\nSupabase     ${API}\nTest emails  ${MAIL}\nDatabase     127.0.0.1:54322\n`);
 }
 
-const commands: Record<string, () => void> = {
-  start() {
+const commands: Record<string, () => void | Promise<void>> = {
+  async start() {
     requireNetwork();
     supabase("start", "-x", NOT_NEEDED);
+    if ((await openToOthers(PORTS)).length) {
+      supabase("stop");
+      throw new Problem("Stopped: other computers on your network could have reached the database. Change the Docker Desktop setting described under \"Install once\" in docs/local-development.md, then try again.");
+    }
     // A database kept from last time does not get newer migrations by itself.
     supabase("migration", "up");
     const found = requireAddresses();
@@ -111,17 +133,17 @@ const commands: Record<string, () => void> = {
   },
 };
 
-function main([name = "", ...extra]: string[]) {
+async function main([name = "", ...extra]: string[]) {
   const command = Object.hasOwn(commands, name) ? commands[name] : undefined;
   if (!command) throw new Problem(`Choose one of: ${Object.keys(commands).join(", ")}`);
   if (extra.length) throw new Problem(`This command takes no options, so it can never reach another database. Remove: ${extra.join(" ")}`);
   requireDocker();
-  command();
+  await command();
 }
 
 if (import.meta.main) {
   try {
-    main(process.argv.slice(2));
+    await main(process.argv.slice(2));
   } catch (error) {
     if (!(error instanceof Problem)) throw error;
     console.error(`\n${error.message}`);
