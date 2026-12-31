@@ -6,7 +6,7 @@
 
 | Suite | Tests | Runs on |
 |---|---|---|
-| Money, dates and sign-in replies | 61 | Node |
+| Money, dates, sign-in replies and local stack safety | 71 | Node |
 | Database: ledger, access, simultaneous saves, reference data | 61 | Postgres 17 without Docker, with stand-ins for Supabase's `auth` schema |
 | Browser: sign-in journeys, accessibility, headers, page weight | 20 | Edge, with a stand-in for Supabase Auth on that same Postgres |
 

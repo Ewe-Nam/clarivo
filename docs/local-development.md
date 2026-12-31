@@ -2,6 +2,8 @@
 
 Docker runs the real Supabase services on your computer: Postgres 17, Auth, the Data API and a test mailbox. The Supabase CLI manages them from `supabase/config.jsonc` and `supabase/migrations/`, so there is no Dockerfile or Compose file to maintain. The app itself runs outside Docker.
 
+Tested on 31 December 2026 with Docker Desktop on Windows 11, and on Linux in GitHub Actions. Not tested on a Mac.
+
 Docker is optional. `npm run try`, `npm run test:db` and `npm run test:e2e` work without it, on a throwaway Postgres.
 
 ## Install once
