@@ -80,4 +80,4 @@ Pull request: lint, types, unit, database, build, bundle size, secret scan, main
 
 ## Local set-up
 
-Docker is not installed on this machine, and the Supabase local stack needs it. So the embedded engine and the stand-in run locally, and CI runs the full stack.
+Without Docker, the embedded engine and the stand-in are used. With it, `npm run test:local` runs the same suites on the real Supabase services, as CI does. See [local development](../local-development.md).

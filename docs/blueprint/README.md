@@ -61,7 +61,7 @@ Other projects in `C:\dev` were read, not changed, to learn your conventions:
 
 ## Decisions from the product owner
 
-The recommended answers were accepted on 31 December 2026, with no paid services. Q8 is optional and still open: Docker is not installed.
+The recommended answers were accepted on 31 December 2026, with no paid services. For Q8, Docker was chosen; see [local development](../local-development.md).
 
 | # | Question | Recommendation |
 |---|---|---|
