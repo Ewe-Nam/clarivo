@@ -6,7 +6,7 @@
 
 | Suite | Tests | Runs on |
 |---|---|---|
-| Money, dates and sign-in replies | 61 | Node |
+| Money, dates, sign-in replies and local stack safety | 71 | Node |
 | Database: ledger, access, simultaneous saves, reference data | 61 | Postgres 17 without Docker, with stand-ins for Supabase's `auth` schema |
 | Browser: sign-in journeys, accessibility, headers, page weight | 20 | Edge, with a stand-in for Supabase Auth on that same Postgres |
 
@@ -80,4 +80,4 @@ Pull request: lint, types, unit, database, build, bundle size, secret scan, main
 
 ## Local set-up
 
-Docker is not installed on this machine, and the Supabase local stack needs it. So the embedded engine and the stand-in run locally, and CI runs the full stack.
+Without Docker, the embedded engine and the stand-in are used. With it, `npm run test:local` runs the same suites on the real Supabase services, as CI does. See [local development](../local-development.md).
