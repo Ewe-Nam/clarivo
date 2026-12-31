@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { createServer } from "node:net";
 import { networkInterfaces } from "node:os";
 import { expect, test } from "vitest";
-import { isLocalEngine, isLocalUrl, openToOthers } from "../../scripts/local-stack.ts";
+import { isLocalEngine, isLocalUrl, notLimited, openToOthers } from "../../scripts/local-stack.ts";
 
 const run = (args: string[], env = {}) => spawnSync(process.execPath, ["scripts/local-stack.ts", ...args], { encoding: "utf8", env: { ...process.env, ...env } });
 
@@ -33,4 +33,9 @@ test.skipIf(!online).each([["127.0.0.1", false], ["0.0.0.0", true]])("a port on 
   } finally {
     server.close();
   }
+});
+test("reads which ports Docker limited to this computer", () => {
+  expect(notLimited("1025/tcp, 127.0.0.1:54324->8025/tcp\n9999/tcp\n[::1]:54321->8000/tcp")).toEqual([]);
+  expect(notLimited("0.0.0.0:54322->5432/tcp, [::]:54322->5432/tcp")).toHaveLength(2);
+  expect(notLimited("192.168.1.30:54322->5432/tcp")).toHaveLength(1);
 });

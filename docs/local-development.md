@@ -61,7 +61,7 @@ These commands cannot touch a hosted database. They take no options, so the CLI'
 
 No secret key is needed. Git ignores every `.env` file except `.env.example`.
 
-The local stack uses well-known passwords and has no encryption. Its ports must therefore be open to this computer only. `npm run db:start` tests this each time, and stops everything if another computer could connect. Never put real financial data in it, and never open it to a network.
+The local stack uses well-known passwords and has no encryption. Its ports must therefore be open to this computer only. Every command here that uses the stack checks this, and stops everything if another computer could connect. Never put real financial data in it, and never open it to a network.
 
 ## Services
 
@@ -89,7 +89,7 @@ Studio, Storage, Realtime, Edge Functions and logs are left out because the app 
 | "Docker is not running" | Open Docker Desktop. If it does not start, run `wsl --status`; if WSL is missing, do step 1 above |
 | Docker Desktop asks for virtualisation | Turn on Intel VT-x or AMD SVM in the computer's BIOS |
 | "Docker is set to use another computer" | `docker context use default`, and unset `DOCKER_HOST` |
-| "Stopped: other computers on your network could have reached the database" | Do step 4 above |
+| "Stopped: other computers on your network could reach the database" | Do step 4 above |
 | "port is already allocated" | Another Supabase project is running. Run `npx supabase stop` in its folder |
 | "ports are not available" on Windows | Windows may have reserved the port. See `netsh interface ipv4 show excludedportrange protocol=tcp`; restarting the computer usually frees it |
 | A service is unhealthy | `npm run db:stop`, then `npm run db:start`. Read its log with `docker logs supabase_auth_clarivo` |

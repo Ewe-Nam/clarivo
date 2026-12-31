@@ -56,9 +56,24 @@ const answers = (host: string, port: number) =>
 
 /** Tries the ports on every address other computers could use for this one. Returns those that answer. */
 export async function openToOthers(ports: number[]) {
-  const hosts = Object.values(networkInterfaces()).flatMap((list) => list ?? []).filter((a) => !a.internal && a.family === "IPv4").map((a) => a.address);
+  const hosts = Object.entries(networkInterfaces())
+    .flatMap(([name, list]) => (list ?? []).map((a) => ({ ...a, address: a.address.startsWith("fe80:") ? `${a.address}%${process.platform === "win32" ? a.scopeid : name}` : a.address })))
+    .filter((a) => !a.internal).map((a) => a.address);
   const tried = await Promise.all(hosts.flatMap((host) => ports.map(async (port) => ((await answers(host, port)) ? `${host}:${port}` : ""))));
   return tried.filter(Boolean);
+}
+
+/** From lines such as "127.0.0.1:54322->5432/tcp, 9999/tcp": the open ports that are not limited to this computer. */
+export const notLimited = (ports: string) => ports.split(/[,\n]/).map((p) => p.trim()).filter((p) => p.includes("->") && !/^(127\.0\.0\.1|\[::1\]):/.test(p));
+
+/** What Docker opened is checked first, because trying the ports proves nothing while this computer is offline. */
+async function requirePrivate() {
+  const { ok, out } = read("docker", ["ps", "--filter", "label=com.supabase.cli.project=clarivo", "--format", "{{.Ports}}"]);
+  const known = ok && out.includes("->");
+  if (known && !notLimited(out).length && !(await openToOthers(PORTS)).length) return;
+  supabase("stop");
+  if (!known) throw new Problem("Stopped: Docker did not say which ports are open, so they could not be checked.");
+  throw new Problem('Stopped: other computers on your network could reach the database. Change the Docker Desktop setting described under "Install once" in docs/local-development.md, then try again.');
 }
 
 /** The four addresses that are safe to show. The CLI also knows secret keys; those are dropped here. */
@@ -98,10 +113,7 @@ const commands: Record<string, () => void | Promise<void>> = {
   async start() {
     requireNetwork();
     supabase("start", "-x", NOT_NEEDED);
-    if ((await openToOthers(PORTS)).length) {
-      supabase("stop");
-      throw new Problem("Stopped: other computers on your network could have reached the database. Change the Docker Desktop setting described under \"Install once\" in docs/local-development.md, then try again.");
-    }
+    await requirePrivate();
     // A database kept from last time does not get newer migrations by itself.
     supabase("migration", "up");
     const found = requireAddresses();
@@ -113,17 +125,21 @@ const commands: Record<string, () => void | Promise<void>> = {
     supabase("stop");
     console.log("Stopped. Your local data is kept for next time.");
   },
-  reset() {
+  async reset() {
     requireAddresses();
     supabase("db", "reset");
+    await requirePrivate();
     console.log("The local database is empty again, with every migration applied.");
   },
-  status() {
-    show(requireAddresses());
+  async status() {
+    const found = requireAddresses();
+    await requirePrivate();
+    show(found);
     spawnSync("docker", ["ps", "--filter", "label=com.supabase.cli.project=clarivo", "--format", "table {{.Names}}\t{{.Status}}\t{{.Ports}}"], { stdio: "inherit" });
   },
-  test() {
+  async test() {
     const { API, DB, MAIL, KEY } = requireAddresses();
+    await requirePrivate();
     if (![API, DB, MAIL].every((url) => isLocalUrl(url!))) throw new Problem("The tests write and delete data, so they only run against this computer.");
     const env = { ...process.env, TEST_SUPABASE_URL: API, TEST_DATABASE_URL: DB, TEST_MAIL_URL: MAIL, TEST_SUPABASE_KEY: KEY };
     const failed = [["database", "node_modules/vitest/vitest.mjs", "run", "--project", "db"], ["browser", "node_modules/@playwright/test/cli.js", "test"]].filter(
