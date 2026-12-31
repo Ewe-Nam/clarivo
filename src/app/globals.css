@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/* Colours, sizes and shapes from docs/blueprint/07-ui-ux-specification.md. Components use these names only. */
+@theme {
+  --color-*: initial;
+  --color-canvas: #121b2e;
+  --color-surface: #222a47;
+  --color-raised: #2c365a;
+  --color-edge: #39436a;
+  --color-line: #6b7596;
+  --color-lemon: #fdfd7c;
+  --color-ink: #121b2e;
+  --color-text: #ffffff;
+  --color-soft: #c3c9da;
+  --color-muted: #a3abc2;
+  --color-in: #5fd07a;
+  --color-out: #ff8a94;
+  --color-chart-1: #4da3ff;
+  --color-chart-2: #d07bc4;
+  --color-chart-3: #ff9142;
+  --color-chart-4: #5fd07a;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+
+  --radius-input: 18px;
+  --radius-card: 22px;
+  --radius-hero: 36px;
+  --breakpoint-md: 48rem;
+  --breakpoint-xl: 75rem;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+  button,
+  a,
+  summary {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  /* Browsers paint filled-in fields white, which hides our light text. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-text);
+    caret-color: var(--color-text);
+    transition: background-color 99999s;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-chart-1);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
